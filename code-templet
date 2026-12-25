@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Lessons</title>
+  <style>
+    :root {
+      --bg: #1e1e1c;
+      --surface: #262522;
+      --surface-hover: #2d2c28;
+      --border: #33322e;
+      --text: #e6e4de;
+      --muted: #9e9b93;
+      --dim: #7c7971;
+      --board-light: #c9c7be;
+      --board-dark: #638447;
+      --accent: #688f42;
+      --accent-hover: #759f4b;
+      --btn: #33322e;
+      --btn-hover: #3d3c37;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* List View */
+    .list-view {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px 36px;
+    }
+
+    .top-counter {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .hero {
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      margin-bottom: 38px;
+    }
+
+    .hero-board {
+      width: 224px;
+      height: 224px;
+      flex-shrink: 0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .hero-info {
+      padding-top: 26px;
+      max-width: 520px;
+    }
+
+    .hero-cat {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #f0eee9;
+    }
+
+    .hero-desc {
+      color: #b4b1a8;
+      font-size: 14px;
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .start-btn {
+      background: var(--accent);
+      color: #161813;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 30px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .start-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #efede8;
+      margin-bottom: 12px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lesson-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+
+    .lesson-row:last-child {
+      border-bottom: none;
+    }
+
+    .lesson-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .radio-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #595750;
+      flex-shrink: 0;
+    }
+
+    .radio-dot.done {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .row-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: #eceae4;
+      margin-bottom: 2px;
+    }
+
+    .row-desc {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      font-size: 17px;
+      line-height: 1;
+      color: var(--dim);
+    }
+
+    /* Chessboard */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sq.light {
+      background: var(--board-light);
+    }
+
+    .sq.dark {
+      background: var(--board-dark);
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.72;
+    }
+
+    .sq.light .coord-rank {
+      color: #4f6b38;
+    }
+
+    .sq.dark .coord-rank {
+      color: #d6d4cb;
+    }
+
+    .piece {
+      font-size: 20px;
+      line-height: 1;
+      font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+    }
+
+    .piece.w {
+      color: #e2e0d9;
+      text-shadow: 0 1px 0 #3f3d38, 0 0 2px #222;
+    }
+
+    .piece.b {
+      color: #3c3a35;
+      text-shadow: 0 1px 0 #1f1e1b, 0 0 1px #141412;
+    }
+
+    /* Practice View */
+    .practice-view {
+      max-width: 1091px;
+      margin: 0 auto;
+      padding: 8px 28px;
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+    }
+
+    .practice-board-wrap {
+      width: 618px;
+      height: 618px;
+      flex-shrink: 0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .practice-board-wrap .coord-rank {
+      top: 5px;
+      left: 6px;
+      font-size: 11px;
+    }
+
+    .practice-board-wrap .piece {
+      font-size: 54px;
+    }
+
+    .practice-panel {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px 22px;
+      margin-top: 4px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      padding: 2px;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f0eee9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-label {
+      color: var(--muted);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .step-bars {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+
+    .step-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: #3b3a35;
+    }
+
+    .step-bar.active {
+      background: #6f6d66;
+    }
+
+    .panel-body {
+      color: #a9a69d;
+      font-size: 14px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .panel-prompt {
+      color: #eceae4;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 64px;
+    }
+
+    .panel-actions-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: var(--btn);
+      color: #dfddd7;
+      border: 1px solid #3c3b36;
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.14s;
+    }
+
+    .action-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .action-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .panel-feedback {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .practice-view {
+        flex-direction: column;
+      }
+
+      .practice-board-wrap {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      .practice-panel {
+        width: 100%;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="listView" class="list-view">
+    <div id="progressCounter" class="top-counter">0/16</div>
+
+    <section class="hero">
+      <div id="heroBoard" class="hero-board"></div>
+      <div class="hero-info">
+        <div id="heroCat" class="hero-cat"></div>
+        <h1 id="heroTitle" class="hero-title"></h1>
+        <p id="heroDesc" class="hero-desc"></p>
+        <button id="startBtn" class="start-btn" type="button">Start</button>
+      </div>
+    </section>
+
+    <div id="sectionsMount"></div>
+  </main>
+
+  <section id="practiceView" class="practice-view hidden">
+    <div id="practiceBoard" class="practice-board-wrap"></div>
+
+    <aside class="practice-panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <button id="backBtn" class="back-btn" type="button" title="Back to lessons">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </button>
+          <div id="practiceTitle" class="panel-title"></div>
+        </div>
+        <div id="stepLabel" class="step-label"></div>
+      </div>
+
+      <div id="stepBars" class="step-bars"></div>
+
+      <p id="practiceDesc" class="panel-body"></p>
+      <p id="practicePrompt" class="panel-prompt"></p>
+
+      <div class="panel-actions-top">
+        <button id="hintBtn" class="action-btn" type="button">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
+          </svg>
+          <span>Hint</span>
+        </button>
+        <button id="solutionBtn" class="action-btn" type="button">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Show solution</span>
+        </button>
+      </div>
+      <button id="retryBtn" class="action-btn" type="button">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Retry</span>
+      </button>
+
+      <div id="feedbackText" class="panel-feedback"></div>
+    </aside>
+  </section>
+
+  <!-- Template HTML untuk menghemat pengulangan struktur -->
+  <template id="sectionTpl">
+    <section class="section">
+      <h2 class="section-title"></h2>
+      <div class="group-card"></div>
+    </section>
+  </template>
+
+  <template id="rowTpl">
+    <button class="lesson-row" type="button">
+      <span class="radio-dot"></span>
+      <span class="row-text">
+        <span class="row-title"></span>
+        <span class="row-desc"></span>
+      </span>
+      <span class="row-meta">
+        <span class="row-count"></span>
+        <span class="chevron">&rsaquo;</span>
+      </span>
+    </button>
+  </template>
+
+  <script>
+    const SYMBOLS = {
+      K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟",
+      k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
+    };
+
+    const DEFAULT_BOARD = {
+      e8: "k",
+      d5: "q",
+      d1: "R",
+      e1: "K"
+    };
+
+    const CATALOG = [
+      {
+        category: "Basics",
+        items: [
+          {
+            title: "Capture undefended pieces",
+            desc: "Before every move, look for enemy pieces that are not defended. Taking them for free is the simplest way to win.",
+            steps: 2,
+            prompt: "The black queen sits on your file and nothing defends it. Take it.",
+            hint: "Move the white rook from d1 straight up the d file.",
+            solution: "Rxd5",
+            board: DEFAULT_BOARD
+          }
+        ]
+      },
+      {
+        category: "Basic checkmates",
+        items: [
+          {
+            title: "Mate in one",
+            desc: "Checkmate: the king is attacked and cannot escape, block the check or capture the attacker.",
+            steps: 2
+          },
+          {
+            title: "Smothered mate",
+            desc: "When the king is surrounded by its own pieces, a lone knight can deliver mate.",
+            steps: 1
+          },
+          {
+            title: "Arabian mate",
+            desc: "Rook and knight work together: the knight protects the rook and covers the king's escape in the corner.",
+            steps: 1
+          }
+        ]
+      },
+      {
+        category: "Tactics",
+        items: [
+          {
+            title: "Forks",
+            desc: "A piece attacking two targets at once lets the opponent save only one. The knight is the king of forks.",
+            steps: 2
+          },
+          {
+            title: "Pin",
+            desc: "A pinned piece cannot leave its line without exposing a more valuable piece behind it. If the king is behind it, leaving the line is not even legal.",
+            steps: 3
+          },
+          {
+            title: "Skewer",
+            desc: "Attack a valuable piece so that, when it moves away, another piece behind it on the same line is exposed.",
+            steps: 1
+          },
+          {
+            title: "Discovered attack",
+            desc: "Moving one piece opens the line of another behind it. If the moving piece also attacks, the opponent cannot meet both threats.",
+            steps: 1
+          }
+        ]
+      },
+      {
+        category: "Endgames",
+        items: [
+          {
+            title: "King and queen vs king",
+            desc: "Use the queen to box the enemy king into a shrinking area, bring your king closer and mate on the edge. Watch out for stalemate.",
+            steps: 1
+          },
+          {
+            title: "King and rook vs king",
+            desc: "The rook cuts the king off rank by rank. Put your king in opposition and check with the rook to push it to the edge.",
+            steps: 1
+          },
+          {
+            title: "Ladder mate",
+            desc: "Two rooks take turns checking and cutting off the king, like climbing a ladder to the edge.",
+            steps: 1
+          },
+          {
+            title: "Promote the pawn",
+            desc: "With your king on the sixth rank in front of the pawn, the win is guaranteed. Take the opposition and escort the pawn to promotion.",
+            steps: 1
+          },
+          {
+            title: "The opposition",
+            desc: "When the two kings face each other with one square between them, the side that does not have to move has the opposition: the other must step aside.",
+            steps: 4
+          },
+          {
+            title: "The rule of the square",
+            desc: "Can your king catch a lone pawn in time? Picture a square whose side runs from the pawn to its promotion square. If your king can step into the square, it catches the pawn.",
+            steps: 3
+          },
+          {
+            title: "The Lucena position",
+            desc: "Rook and pawn against rook, with your pawn on the seventh and your king in front of it: you win by building a bridge. Push the enemy king away and shield your king with the rook.",
+            steps: 4
+          },
+          {
+            title: "The Philidor defence",
+            desc: "With rook against rook and pawn, the Philidor defence holds the draw. While the pawn has not reached your third rank, your rook stays on it and waits.",
+            steps: 2
+          }
+        ]
+      }
+    ];
+
+    const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const completed = new Set();
+    let activeLesson = { category: "Basics", ...CATALOG[0].items[0] };
+
+    function renderBoard(target, pieces) {
+      const board = document.createElement("div");
+      board.className = "board";
+
+      for (let r = 8; r >= 1; r--) {
+        for (let f = 0; f < 8; f++) {
+          const sqName = files[f] + r;
+          const sq = document.createElement("div");
+          const isLight = (r + f) % 2 === 1;
+          sq.className = "sq " + (isLight ? "light" : "dark");
+
+          if (f === 0) {
+            const label = document.createElement("span");
+            label.className = "coord-rank";
+            label.textContent = r;
+            sq.appendChild(label);
+          }
+
+          const code = pieces[sqName];
+          if (code) {
+            const p = document.createElement("span");
+            const isWhite = code === code.toUpperCase();
+            p.className = "piece " + (isWhite ? "w" : "b");
+            p.textContent = SYMBOLS[code];
+            sq.appendChild(p);
+          }
+
+          board.appendChild(sq);
+        }
+      }
+
+      target.innerHTML = "";
+      target.appendChild(board);
+    }
+
+    function updateHero() {
+      document.getElementById("heroCat").textContent = activeLesson.category;
+      document.getElementById("heroTitle").textContent = activeLesson.title;
+      document.getElementById("heroDesc").textContent = activeLesson.desc;
+      renderBoard(document.getElementById("heroBoard"), activeLesson.board || DEFAULT_BOARD);
+      document.getElementById("progressCounter").textContent = completed.size + "/16";
+    }
+
+    function openPractice(lesson) {
+      activeLesson = lesson;
+      document.getElementById("listView").classList.add("hidden");
+      document.getElementById("practiceView").classList.remove("hidden");
+      document.getElementById("practiceTitle").textContent = lesson.title;
+      document.getElementById("stepLabel").textContent = "Step 1 of " + lesson.steps;
+
+      const stepBars = document.getElementById("stepBars");
+      stepBars.style.gridTemplateColumns = `repeat(${lesson.steps}, 1fr)`;
+      stepBars.innerHTML = "";
+      for (let i = 0; i < lesson.steps; i++) {
+        const bar = document.createElement("div");
+        bar.className = "step-bar" + (i === 0 ? " active" : "");
+        stepBars.appendChild(bar);
+      }
+
+      document.getElementById("practiceDesc").textContent = lesson.desc;
+      document.getElementById("practicePrompt").textContent =
+        lesson.prompt || "The black queen sits on your file and nothing defends it. Take it.";
+      document.getElementById("feedbackText").textContent = "";
+      renderBoard(document.getElementById("practiceBoard"), lesson.board || DEFAULT_BOARD);
+    }
+
+    function buildList() {
+      const mount = document.getElementById("sectionsMount");
+      const sectionTpl = document.getElementById("sectionTpl");
+      const rowTpl = document.getElementById("rowTpl");
+      mount.innerHTML = "";
+
+      CATALOG.forEach((group) => {
+        const secNode = sectionTpl.content.cloneNode(true);
+        secNode.querySelector(".section-title").textContent = group.category;
+        const card = secNode.querySelector(".group-card");
+
+        group.items.forEach((item) => {
+          const lesson = { category: group.category, ...item };
+          const rowNode = rowTpl.content.cloneNode(true);
+          const btn = rowNode.querySelector(".lesson-row");
+          const dot = rowNode.querySelector(".radio-dot");
+
+          if (completed.has(item.title)) {
+            dot.classList.add("done");
+          }
+
+          rowNode.querySelector(".row-title").textContent = item.title;
+          rowNode.querySelector(".row-desc").textContent = item.desc;
+          rowNode.querySelector(".row-count").textContent = item.steps;
+          btn.addEventListener("click", () => openPractice(lesson));
+          card.appendChild(rowNode);
+        });
+
+        mount.appendChild(secNode);
+      });
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => openPractice(activeLesson));
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      document.getElementById("practiceView").classList.add("hidden");
+      document.getElementById("listView").classList.remove("hidden");
+      updateHero();
+      buildList();
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      document.getElementById("feedbackText").textContent =
+        activeLesson.hint || "Move the white rook from d1 straight up the d file.";
+    });
+
+    document.getElementById("solutionBtn").addEventListener("click", () => {
+      completed.add(activeLesson.title);
+      document.getElementById("feedbackText").textContent =
+        "Solution: " + (activeLesson.solution || "Rxd5");
+      renderBoard(document.getElementById("practiceBoard"), {
+        e8: "k",
+        d5: "R",
+        e1: "K"
+      });
+    });
+
+    document.getElementById("retryBtn").addEventListener("click", () => {
+      document.getElementById("feedbackText").textContent = "";
+      renderBoard(document.getElementById("practiceBoard"), activeLesson.board || DEFAULT_BOARD);
+    });
+
+    updateHero();
+    buildList();
+  </script>
+</body>
+</html>
